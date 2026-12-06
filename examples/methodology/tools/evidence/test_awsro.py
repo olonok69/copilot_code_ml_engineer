@@ -27,3 +27,18 @@ def test_no_module_calls_a_write_method():
     offenders = [p.name for p in root.glob("*.py")
                  if not p.name.startswith("test_") and banned.search(p.read_text())]
     assert offenders == []
+
+def test_private_api_call_is_refused():
+    """`_make_api_call` reaches any operation, writes included; it must not pass through."""
+    class _WithPrivate(_Raw):
+        def _make_api_call(self, op, params): return "called"
+    with pytest.raises(PermissionError, match="read-only"):
+        ReadOnlyClient(_WithPrivate())._make_api_call("PutObject", {})
+
+def test_paginator_only_for_reads():
+    class _Pag(_Raw):
+        def get_paginator(self, op): return f"pager:{op}"
+    c = ReadOnlyClient(_Pag())
+    assert c.get_paginator("list_object_versions") == "pager:list_object_versions"
+    with pytest.raises(PermissionError, match="paginator"):
+        c.get_paginator("delete_objects")

@@ -13,6 +13,12 @@ excludeAgent: "code-review"
 ## Implementation gate
 
 1. Failing scoped test first (RED for the right reason). 2. Minimal code to GREEN. 3. Relevant suites green.
+4. **Once RED, the test is frozen.** Record the RED sha; before claiming GREEN run
+   `python3 scripts/test_integrity_gate.py --base <red-sha>` (path as installed in this repo). A finding means
+   restore the test or stop and ask. Never edit `.test-integrity-allow` yourself — only the human approves a
+   weakening, with its reason. 5. For pure helpers over input shapes, add a property test whose generators
+   include boundary values (empty, one character, token at start/end, maximum length); plant the bug once and
+   confirm it goes red.
 
 ## Outbound gate (before "done") — five checks
 

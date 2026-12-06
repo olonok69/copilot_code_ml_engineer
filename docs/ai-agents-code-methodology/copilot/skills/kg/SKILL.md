@@ -17,22 +17,40 @@ description: >-
 
 ## Procedure
 
-1. If the repo has knowledge-graph scripts (often under `docs/knowledge-graph/` or `data/knowledge-graph/`), run the local query helper, e.g.:
+1. **Locate the script** — walk up from the current folder (works when the session was opened in a
+   subfolder). Course copy: `docs/knowledge-graph/`; in a project it usually lives under the gitignored
+   `data/knowledge-graph/`.
 
 ```bash
-# Adjust path to the real script in this repo
-./docs/knowledge-graph/kg_query.sh "<ticket-or-topic>"       # neighbours (explain)
-./docs/knowledge-graph/kg_query.sh "<A>" "<B>"              # shortest path between two tickets/topics
-./docs/knowledge-graph/kg_query.sh find <substring>         # discover exact node names
+KG=""; d="$PWD"
+while [ "$d" != "/" ]; do
+  for c in data/knowledge-graph docs/knowledge-graph; do
+    if [ -f "$d/$c/kg_query.sh" ]; then KG="$d/$c"; break 2; fi
+  done
+  d="$(dirname "$d")"
+done
+[ -n "$KG" ] || echo "No knowledge graph in this repo (kg_query.sh not found) - use the fallback."
 ```
 
-If a topic resolves to the wrong node, run `find <substring>` to get the exact node id, then re-query.
+2. **Run the query:**
 
-On Windows PowerShell, prefer the same script via `bash`/`wsl` if that is how the project runs it.
+```bash
+bash "$KG/kg_query.sh" "<ticket-or-topic>"     # neighbours (explain)
+bash "$KG/kg_query.sh" "<A>" "<B>"            # shortest path between two tickets/topics
+bash "$KG/kg_query.sh" find <substring>       # discover exact node names
+```
 
-2. Read **only** the files/nodes the query says to read (related tickets + sharp-edge / danger zone).
-3. Also check live state: `git branch -a`, `gh pr list` (status-first).
-4. Summarize for the human: prior art, locked invariants, suggested base branch — **do not start coding**.
+   Tokens are fuzzy-matched. Wrong node → `find` for the exact id, then re-query. It needs a Python 3.10+
+   that can `import graphify` (the script tries the interpreter pinned in `$KG/graphify-out/.graphify_python`
+   first); without it the script says *"graphify package not importable"* and `find` still works. Never a bare
+   `pip install` into the system Python — use a venv. On Windows PowerShell run the same script via `bash`/`wsl`.
+
+3. Read **only** the files/nodes the query says to read (related tickets + sharp-edge / danger zone).
+4. Also check live state: `git branch -a`, `gh pr list` (read-only — status-first).
+5. Summarize for the human: prior art, locked invariants, suggested base branch — **do not start coding**.
+
+Graph missing or stale: pull first (`day start`). Still stale → file a refresh request
+(`bash "$KG/kg_refresh.sh" request "<why>"`) and push it. Only the **publisher** machine runs `kg-refresh`.
 
 ## Fallback (no graph)
 
@@ -56,6 +74,14 @@ KG / history-first
 - What to read next: …
 - Recommendation: (base / constraints / whether to proceed to triage)
 ```
+
+## Notes
+
+- Freshness: the graph is only as current as the last refresh. A task filed this week may not be a node
+  yet — say so if a lookup for a recent ticket comes up empty.
+- Confidentiality: node labels can carry customer names → keep the graph under the gitignored `data/`, and
+  never paste raw node labels into a PR or a public doc.
+- Related: `kg-refresh` (rebuild — publisher only, needs subagents); CodeGraph is the analog for *code*.
 
 ---
 

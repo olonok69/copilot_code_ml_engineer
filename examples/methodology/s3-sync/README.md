@@ -21,20 +21,21 @@ no merge. Everything here exists to make that cost survivable.
 
 | Script | What it does |
 |---|---|
-| `data-pull.sh` | Store → local. Dry-run by default. Snapshots every local file it would replace, into `_prepull/<ts>/`, and prints the undo. Exits 3 on case-colliding keys. |
-| `data-push.sh` | Local → store. Dry-run by default. **Refuses (exit 4)** if a shared hub file moved in the store since this machine last synced. Never uploads another machine's ledger. |
+| `data-pull.sh` | Store → local. Dry-run by default. Snapshots every local file it would replace, into `_prepull/<ts>/`, and prints the undo. **Overwrite guard v2:** keeps a file edited here when the store copy is older (`keep …`), keeps it and **exits 6** when it was edited on both sides; fetches same-size edits the CLI cannot see. `--allow-clobber` takes theirs wholesale (snapshot kept). Exits 3 on case-colliding keys. |
+| `data-push.sh` | Local → store. Dry-run by default. **Refuses (exit 4)** if any file you edited also moved in the store since this machine last pulled (guard v2 — every file, not only hub files); skips stale copies you did not edit. After merging by hand: `--go --mark-merged <root>/<path>`. Never uploads another machine's ledger. |
 | `activity.sh` | Who pulled/pushed, per machine, from the append-only ledgers. |
 | `publisher.sh` | The advisory baton for the single-writer role: `status` / `claim` / `release`. |
 | `identity.sh` | Generates the machine-local `IDENTITY.md` with live checks (account authenticated, bucket reachable, mount present). |
 | `ledger_check.sh` | Append-only check on pull: a line present locally and absent from the incoming copy is a deletion or a clobber. |
 | `validate.sh` | A machine is not set up until this prints `MACHINE READY`. |
 | `mount-data.sh` / `unmount-data.sh` | The **read-only** live view. Never write through a mount. |
+| `_sync_guard.py` | The overwrite-guard classifier both sync scripts call (stdlib Python): per key, did the store copy change since this machine last saw it, and did the local copy? Base record in `.guard-seen/<machine>.tsv` — per machine, never synced. |
 | `_activity_log.sh` | One JSON line per run, to `_activity/<machine>.jsonl`. |
 | `_config_check.sh` | Actionable failure when `config.env` predates the per-root model. |
-| `delete.sh` | **Publisher only, baton held.** Deletes ONE file from the store on purpose and appends a tombstone to `_deletions.jsonl`; `--list`, `--check` (deleted files that came back), `--restore`, `--record-only`. Dry-run by default. |
+| `delete.sh` | **Publisher only, baton held.** Deletes ONE file from the store on purpose and appends a tombstone to `_deletions.jsonl`; `--list`, `--check` (deleted files that came back), `--restore`, `--record-only`, `--find <prefix>` (exact keys — build paths from a listing, never type them). Dry-run by default. |
 | `_deletions.sh` | Sourced by pull, push and `delete.sh`: reads the tombstone list (404 = empty; any other failure = unreadable, never empty), moves tombstoned files aside on pull, excludes them on push. |
 
-## Six things worth reading the code for
+## Seven things worth reading the code for
 
 **1. The guard must cover both directions.** A pull clobbers *you*, and you can be made to notice.
 A push clobbers *your colleague*, and you cannot — the evidence is on a machine you never look at.
@@ -77,6 +78,20 @@ that cannot read the list **refuses** (exit 5), because an unreadable list read 
 the bug it exists to stop. Note the 404 test: an expired SSO token also says "does not exist", so
 only S3's own `NoSuchKey` counts as "no deletions yet".
 
+**7. Make an overwrite reversible before you make it — then make it unnecessary.** The pre-pull
+snapshot made a pull *reversible*, not *safe*: it still replaced local edits, and merging them back
+by hand took a teammate most of an afternoon. Guard v2 classifies every file the run would touch:
+
+| | store unchanged | store changed |
+|---|---|---|
+| **you did not edit it** | sync as before | push: skipped as stale (reported) · pull: downloaded |
+| **you edited it** | push: uploaded · pull: **kept** | push: **REFUSED, exit 4** · pull: kept, reported, **exit 6** |
+
+Byte-identical copies are never a collision. A real pull downloads only the files the check
+classified, so a write landing between the check and the sync waits for the next pull. Only pulls
+count as having seen the store. The answer to exit 4 or 6 is a **merge, not a winner**: diff against
+the store copy, fold theirs into yours, then `./data-push.sh --go --mark-merged <root>/<path>`.
+
 ## Try it
 
 ```bash
@@ -88,6 +103,8 @@ cp config.env.example config.env     # then edit it
 ./activity.sh                        # who synced, when, per machine
 ./delete.sh <path> "why"             # publisher: preview a deliberate deletion  ->  --go
 ./delete.sh --list                   # what was deleted, by whom, why
+./delete.sh --find changes/tkt-1234/ # exact keys to delete — build --from lists from this
+./data-push.sh --go --mark-merged changes/STATUS.md   # after merging a refused file by hand
 ```
 
 ⚠️ `--root` is a scope flag, not a speed trick. Measured on the real installation: full sweep 212s,

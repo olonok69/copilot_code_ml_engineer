@@ -54,7 +54,18 @@ Customizations**; `/chronicle skills create` drafts skills from observed usage.
   environment's run next to the code under test **in the deployed image**, plus an item-by-item compare. Local
   only (Docker). The tool stays in the project — [why](../methodology/tools/README.md#3-not-shipped-here-preview-and-ticket_status).
 
-**Live** (repo root): [`../../.github/skills/`](../../.github/skills/) (`audit`, `audit-python`, `deploy-staging`) —
+- [`kg`](./.github/skills/kg/SKILL.md) — history-first ticket knowledge-graph lookup (deterministic, no LLM);
+  finds `kg_query.sh` by walking up (course copy: [`../../docs/knowledge-graph/`](../../docs/knowledge-graph/)).
+  The rebuild (`kg-refresh`) needs subagents and stays with the publisher.
+
+Every methodology skill states its **limits** in a closing section: `atlassian` and `evidence` are read-only
+in code and writes stay with a person; `evidence discover --list` downloads nothing; `preview` needs local
+setup (Docker, a read-only profile, a consumer-app clone) and spends model calls. Kit revision of these
+copies: **2026-12-06.3** (`Kit version:` line in `day`).
+
+**Live** (repo root): [`../../.github/skills/`](../../.github/skills/) (`audit`, `audit-python`, `deploy-staging`,
+and the methodology skills `day`, `evidence`, `atlassian`, `kg` — the Copilot CLI does not read
+`~/.claude/skills/`, so a project copy is what makes them available to it) —
 see [`../../DEMO_RUNBOOK.md`](../../DEMO_RUNBOOK.md).
 
 Methodology pack: `kg`, `kg-refresh`, `methodology-plan`, `sanitise-diff`, `day`, `atlassian`, `evidence`, `preview` in

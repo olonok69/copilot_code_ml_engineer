@@ -67,6 +67,14 @@ into a chat or a file under `data/`. The same token reads Confluence. Check it w
 2. **Never print, paste or log the token**, nor the contents of `jira.env`.
 3. **Cite tickets by key.** Outward text cites case tags and ticket keys, never local file paths.
 
+## Limits — say them when you use it
+- **Each person's own token**, created and written by that person. No shared service account, and the agent
+  never sees the token.
+- **Writes stay with a person.** The agent drafts; the person posts, transitions or edits. The one write path
+  (`confluence_write.py`, one existing page, human-confirmed token) is not a general write tool.
+- Every run is one line in this machine's activity ledger (`tool:atl`, exit code only — never the key, query or
+  page id), so adoption per machine is measured, not assumed.
+
 ---
 
 ## Invocation per surface (GitHub Copilot)

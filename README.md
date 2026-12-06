@@ -64,6 +64,7 @@ and owns push, pull requests, merge and deploy.
 | [docs/KNOWLEDGE_GRAPH.md](./docs/KNOWLEDGE_GRAPH.md) | English | The ticket knowledge graph case study |
 | [docs/research/COPILOT_FINDINGS_2026-10-17.md](./docs/research/COPILOT_FINDINGS_2026-10-17.md) | English | Dated research notes with a source for each claim |
 | [docs/ai-agents-code-methodology/field-reports/](./docs/ai-agents-code-methodology/field-reports/) | English | Field test reports from 2026-10-28 |
+| [docs/ai-agents-code-methodology/METHODOLOGY_REVISION.md](./docs/ai-agents-code-methodology/METHODOLOGY_REVISION.md) | English | Methodology revision 2026-12-06.3: what changed since 2026-11-01 |
 
 Section numbers (00 to 17, plus appendices A and B) match across the speaker guide, the technical guides,
 the deck and the sibling volumes.

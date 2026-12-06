@@ -8,6 +8,7 @@ too: a repository cannot commit a command allowlist, so the tool's own construct
 |---|---|---|
 | [`atlassian/`](./atlassian/) | **Read-only** Jira + Confluence client (`atl.py`) and the only write path — to one Confluence page, with human confirmation (`confluence_write.py`) | [`atlassian`](../../skills-plugins/.github/skills/atlassian/SKILL.md) |
 | [`evidence/`](./evidence/) | The reusable core of run-evidence capture: pick the **S3 version** a run really used, read-only AWS client, signed-URL scrubbing | [`evidence`](../../skills-plugins/.github/skills/evidence/SKILL.md) |
+| [`activity_ledger.py`](./activity_ledger.py) | One line per tool run (`tool:atl`, `tool:evidence` …: exit code, machine, role — **never the arguments**) in the same per-machine ledger the sync scripts write, so `s3-sync/activity.sh` shows tool adoption per machine. Mode `run`, never `go`, so a tool run cannot move an overwrite-guard window. Writing it never fails the tool. | — (used by `atl.py`) |
 
 ```bash
 cd examples/methodology/tools
@@ -75,7 +76,9 @@ the **wrong** version: the file was re-uploaded later, or the result belongs to 
   so instead of returning the current one.
 - **Read-only by construction:** [`awsro.py`](./evidence/awsro.py) wraps every boto3 client and refuses
   anything that is not `get_/list_/describe_/head_/filter_log_events`; another test scans the modules for
-  writing methods.
+  writing methods. Two holes a review found and closed: a private `_make_api_call` reaches **any**
+  operation, writes included, so every `_`-name except dunders is refused; and `get_paginator` is allowed
+  only for read operations.
 - **Log lines carry pre-signed URLs** with temporary credentials: [`scrub.py`](./evidence/scrub.py)
   cleans them before anything is written to disk (log, manifest, summary).
 - **`discover --list`** counts and groups failures by signature (`rule:type:message`, ids masked) without

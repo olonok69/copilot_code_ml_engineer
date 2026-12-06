@@ -83,7 +83,7 @@ checks, see [`COPILOT_REPLICATION_CHECKLIST.md`](./COPILOT_REPLICATION_CHECKLIST
 | 3 | Provenance | Repro on the pre-change baseline | shell + git |
 | 4 | Investigate | Deterministic oracle before a paid model loop | CodeGraph → Serena → `_diag_*.py` |
 | 5 | Plan | `/plan` (CLI) or the Plan agent (VS Code); `methodology-plan` skill; explicit agreement | plan mode |
-| 6 | Implement | TDD RED → GREEN, minimal diff | editor tools · test runner |
+| 6 | Implement | TDD RED → GREEN, minimal diff; once RED, the test is **frozen** — run the test-integrity gate before claiming GREEN (§4a) | editor tools · test runner · `scripts/test_integrity_gate.py` |
 | 7 | Verify | Outbound gate ×5 (canary instrument · contract via the real writer · member list, not totals · shipping artifact · look at the output) | tests · Playwright · Docker |
 | 8 | Document | Write-once ledgers under `data/changes/` | templates |
 | 9 | Sanitise | Scan **added** staged lines | skill `sanitise-diff` |
@@ -92,6 +92,21 @@ checks, see [`COPILOT_REPLICATION_CHECKLIST.md`](./COPILOT_REPLICATION_CHECKLIST
 
 Optional upgrade over Cursor: a `sessionStart` hook of type `prompt` (`{"type":"prompt","prompt":"/day start"}`)
 *enforces* the start-of-day routine — CLI, new interactive sessions only.
+
+### 4a) The TDD gate: tests the author cannot quietly weaken
+
+- Once the test is confirmed RED it is frozen: removing an assert, loosening an expected value
+  or adding skip/xfail needs the human's explicit, recorded approval. Record the RED sha in the
+  task doc and check with the test-integrity gate
+  (`python3 scripts/test_integrity_gate.py --base <red-sha>`; `--staged` for what is about to be
+  committed). Only the human adds a `.test-integrity-allow` line, with its reason. Usage and a
+  pre-commit snippet: [`scripts/test_integrity_gate_USAGE.md`](scripts/test_integrity_gate_USAGE.md).
+- For pure helpers over input shapes, add a property test whose generators include boundary
+  values (empty, one character, token at start/end, maximum length); plant the bug once and
+  confirm it goes red before trusting it.
+- Copilot specifics: the **cloud agent** runs without a human mid-task, so an instruction alone
+  does not hold the line there — wire the gate as a pre-commit hook or a CI job on the PR. An
+  `agentStop` hook running the gate (see §10) is the CLI equivalent of "verify before stop".
 
 ---
 
@@ -148,6 +163,14 @@ ported skill: drop `trigger:` (not a Copilot key; whether unknown keys are ignor
 | `kg-refresh` | CLI (publisher) | Semantic step via CLI subagents (`task` / `/fleet`), or keep running it from Claude Code. Publisher guard stays in the script. |
 | `methodology-plan`, `sanitise-diff` | all | Pure procedure. |
 
+Every methodology skill ends with a **Limits** section the agent states when it uses it: `atlassian` and
+`evidence` are read-only in code (writes stay with a person; each person's own token); `evidence discover
+--list` downloads nothing; `preview` needs local setup and spends model calls. This course repo commits
+`day`, `evidence`, `atlassian` and `kg` under its own `.github/skills/` so the CLI finds them; in a repo used
+with the cloud agent, follow the table above and keep `atlassian` / `evidence` / `preview` personal.
+`kg-refresh` needs subagents: CLI `/fleet`, or keep it in Claude Code. Kit revision of these copies:
+2026-12-06.3 (`Kit version:` line in `day`, checked by `day start` step 2b).
+
 Personal skills from Claude Code: copy or symlink to `~/.copilot/skills/` or `~/.agents/skills/`, or
 `copilot skill add <dir>` / `COPILOT_SKILLS_DIRS`.
 
@@ -191,6 +214,17 @@ The old guide stated "no direct merge/deploy by agent" as policy. In Copilot it 
 - ⚠️ **Copilot code review approvals** (preview, **off by default**) can count toward required approvals.
   Keep it **off** if "the human owns merge". Also keep "no unexplained bot-review dismissal": triage Copilot's
   review comments like a human's.
+
+**Closing both holes — the settings, not just the sentence:**
+
+| Hole | Close it with | Where |
+|---|---|---|
+| `/pr automerge` / `/pr auto` | Disable **Allow auto-merge** in the repository settings; branch protection (or a ruleset) on the default and release branches requiring **one approving human review** and **CODEOWNERS review**; name `/pr *` as human-only in `AGENTS.md`. The hook covers the shell form (`gh pr merge --auto`) — keep testing it against the slash commands on each CLI update. | repo Settings → General / Branches (or Rules) |
+| Copilot code review approving | Keep **Copilot code review approvals** off (it is off by default); in the ruleset, count only human approvals — "the requester cannot approve" applies to the cloud agent's own PRs, not to a bot reviewer | repo / org Copilot settings + ruleset |
+| An agent dismissing a review | "Dismiss stale approvals" on, and restrict who may dismiss reviews to people | branch protection |
+
+Re-verify these names against your GitHub plan before relying on them (to re-verify: settings move between
+previews and GA).
 
 ---
 

@@ -43,6 +43,16 @@ uv run -q --with boto3 python evidence.py selftest
 2. Re-login before drawing any conclusion from an AWS error.
 3. Prod is not supported (no access, by design).
 
+## Limits — say them when you use it
+- **Read-only, in code:** every AWS client is wrapped and refuses anything but reads (private API calls and
+  write paginators included). It never writes to AWS; anything outward (a ticket comment, a message to QA)
+  stays with a person.
+- **`discover --list` downloads nothing** — counts and failure signatures only. `discover` without `--list`
+  and `fetch` download to the local disk (capped), and a download can hold a client document: keep it out
+  of the shared record until it is curated into a ticket folder.
+- It needs the bucket to keep old versions (exit 6 otherwise) and only sees runs inside the log retention.
+- Each run is one line in this machine's activity ledger (exit code only, never the arguments).
+
 ## Running it under GitHub Copilot
 
 - **Invoke:** `/evidence` in the CLI / VS Code, or let the agent pick it from `description`.

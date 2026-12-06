@@ -393,6 +393,29 @@ real de uno que solo parece verde:
   frente a uno abierto que no imaginaste. Hazte la pregunta literalmente: *¿esto
   destruye una respuesta correcta?*
 
+### Tests que el autor no puede debilitar en silencio, y entradas elegidas en los bordes
+
+Dos corolarios de las reglas de canario del §2. Primero, una sesión que escribe a
+la vez el código y su test también puede hacer pasar el test cambiando el test:
+quitar un assert, relajar un valor esperado, marcarlo como skip. Así que, una vez
+confirmado el test en RED, sus aserciones quedan congeladas, y cualquier
+debilitamiento en el paso GREEN necesita la aprobación explícita de la persona,
+registrada con su motivo. Una puerta basada en el diff
+([`scripts/test_integrity_gate.py`](scripts/test_integrity_gate_USAGE.md)) lo hace
+cumplir; antes de confiar en ella se le hizo un canario con un fichero de tests
+vaciado (su propia batería: 18 casos sobre repositorios git desechables). Segundo,
+el disparador de la mayoría de los defectos recurrentes es una propiedad de la
+*forma de la entrada* (numeración, saltos de página, marcadores de fin de
+documento), así que los tests de ejemplo solo cubren las formas en las que alguien
+pensó. Un test de propiedades solo ayuda si sus generadores producen a propósito
+valores frontera: el autor de un artículo de noviembre de 2026 sobre encontrar
+fallos en código escrito por IA informa del mismo fallo encontrado en 0 de 20
+ejecuciones con entrada aleatoria de rango completo y en 20 de 20 con un rango
+pequeño y cargado hacia los bordes. Planta el fallo, míralo ponerse en rojo, y
+solo entonces fíate del verde. En Copilot el agente en la nube no tiene a nadie a
+mitad de ejecución, así que conecta la puerta como hook de pre-commit o como job de
+CI: ahí una instrucción sola no es lo que la hace cumplir.
+
 ## 5. Solución genérica, con prueba de que no hace nada fuera de su clase
 
 Arregla la **clase**, nunca la instancia. El parche se basa en una *propiedad
@@ -440,7 +463,32 @@ el tamaño de ese contexto es un coste recurrente, no puntual. Diséñalo:
   bajo demanda y sustituyéndolo por punteros.)
 - **La memoria persistente** sigue la misma forma: una instantánea viva más un
   índice de temas abiertos que conserva explícitamente la *visibilidad* de todo lo
-  aparcado o aplazado; ligero no significa con pérdidas.
+  aparcado o aplazado; ligero no significa con pérdidas. **La memoria es personal y
+  solo para lo que está en curso.** El conocimiento duradero (lecciones,
+  restricciones, decisiones, convenciones) se escribe una vez en el registro
+  compartido, un fichero por elemento
+  (`data/changes/knowledge/<owner>/<date>-<slug>.md`), y nunca se queda en la
+  memoria del agente de una persona. Medido el 2026-10-31: el 43% del corpus del
+  grafo de conocimiento era la memoria de una sola máquina, así que el grafo
+  dependía de una persona, una máquina y una herramienta de IA. Ahora el grafo solo
+  lee el registro compartido.
+- **Qué lee el grafo y cómo se mantiene en su tema.** Su corpus son los registros
+  por tarea, los elementos de conocimiento y, para cada carpeta del registro que no
+  es de una tarea (herramientas, sincronización, incorporación, metodología), el
+  README de esa carpeta y su documento más grande. Por eso **una carpeta temática
+  lleva un README**: es la voz de la carpeta en el grafo. El conocimiento de
+  producto (cómo se comporta el sistema) y el de metodología (cómo trabajamos)
+  **se conservan los dos** (los compañeros consultan ambos), y cada elemento de
+  conocimiento declara su dominio como lista (`[product]`, `[methodology]`, o ambos
+  cuando a un lector de cada uno le iría peor sin él). El riesgo de conservar los
+  dos es el *ruido*: nodos de metodología que se interponen entre dos registros de
+  producto y desvían una consulta de producto. **Mídelo en cada reconstrucción en
+  lugar de suponerlo**: la proporción de caminos más cortos muestreados entre
+  registros que pasan por un nodo de metodología, y la proporción media de
+  metodología entre los vecinos de un registro (medido en la primera reconstrucción
+  sin memoria: 0% de los caminos, menos del 0,5% de los vecinos). Si la proporción
+  sube, el remedio es un filtro de dominio al consultar; borrar un dominio del grafo
+  no lo es.
 - **Skills de Copilot bajo demanda (no siempre activas):** skills de proyecto en
   `.github/skills/` (las personales en `~/.copilot/skills/`): **`kg`** (consulta
   del grafo con el historial primero, antes de hacer grep en el rastro),
@@ -578,7 +626,13 @@ rompe porque nada se lo impide):
    Vía de escape `--allow-clobber`: publícala y publica el motivo para no usarla.
    Compara el **contenido**, no solo las fechas (una guarda basada solo en fechas
    da falsas alarmas con el primer push de un compañero de ficheros idénticos byte
-   a byte).
+   a byte). **La guarda v2 la amplía de los ficheros centrales a todos los
+   ficheros**, en los dos sentidos: por clave, ¿cambió la copia del almacén desde que
+   esta máquina la vio por última vez, y cambió la nuestra? Push: una copia vieja que
+   no editamos se omite, una edición en los dos lados se rechaza (exit 4). Pull: una
+   edición local se conserva, una edición en los dos lados se conserva y se informa
+   (exit 6). Tras fusionar a mano, `--mark-merged <raíz>/<ruta>` registra que ya
+   hemos visto su copia.
 3. **El almacén compartido gana cuando hay divergencia.** *"Lo tengo en local"*
    deja de ser un argumento en cuanto la versión publicada es la de otra persona.
    Acuérdalo de antemano; el instinto va en sentido contrario porque tu copia es la
@@ -620,6 +674,22 @@ a la capa una **huella del artefacto contra el que se construyó** y haz que la
 comprobación de salud falle de forma ruidosa cuando no coincidan. Una
 sincronización por fichero no puede expresar atomicidad, así que la comprobación
 de consistencia tiene que vivir en los datos.
+
+**Una descarga también es una escritura: revisa todas las raíces que va a tocar.**
+Una sincronización que copia cuando el tamaño difiere sustituye un fichero local
+más nuevo por uno compartido más antiguo con la misma facilidad que al revés. La
+comprobación matinal de trabajo sin publicar es, por tanto, tan buena como su
+alcance: la nuestra miraba la única raíz que se mueve a diario, mientras la máquina
+publicadora tenía en una segunda raíz un índice reconstruido y scripts de
+construcción editados, sin subir a propósito. La descarga los sustituyó; una
+instantánea de cada fichero que iba a sobrescribir, tomada por el script antes de
+aplicar, fue la única vía de vuelta. De ahí salen dos reglas: la comprobación previa
+a la descarga cubre **todas las raíces con trabajo sin publicar a propósito**, y
+mientras exista ese trabajo, descarga solo las demás raíces. Mantén la instantánea
+en cualquier caso: convierte este error de una pérdida en una restauración. (Desde
+entonces la *guarda de sobrescritura v2* de los scripts de ejemplo conserva por
+defecto un fichero editado aquí y termina con código 6 si cambió en los dos lados;
+ver `examples/methodology/s3-sync/README.md`.)
 
 **Coordinarse sin cerrojos.** El almacenamiento de objetos no tiene cerrojos ni
 merge: las escrituras sobre la misma clave se resuelven en silencio a favor del
@@ -968,7 +1038,7 @@ identificadores) en el informe; los resultados agregados bastan.
 [ ] Instrumento: sonda con canario sobre un caso de RESPUESTA CONOCIDA; sin try/except envolviendo la medición
 [ ] Entradas: diagnósticos ejecutados sobre COPIAS; mtime/hash del original sin cambios; salidas registradas copiadas aparte antes de repetir
 [ ] Plan: opciones + compromisos presentados; la persona está de acuerdo; opciones descartadas registradas
-[ ] Implementar: test acotado en RED por la razón correcta → código mínimo → GREEN
+[ ] Implementar: test acotado en RED por la razón correcta → anota el sha del RED → código mínimo → GREEN; puerta de integridad de tests limpia (un debilitamiento solo con la aprobación registrada de la persona)
 [ ] Genérico: basado en una clase estructural; entradas hermanas cubiertas; prueba de no-op sobre el conjunto de referencia
 [ ] Verificar: unitarios + acotados + regresión completa en verde; no determinismo = arregla la sensibilidad, no la varianza
 [ ] Suite completa frente a la base: los mismos fallos a ambos lados; ficheros sin recoger NOMBRADOS como no cubiertos
@@ -983,7 +1053,7 @@ identificadores) en el informe; los resultados agregados bastan.
 [ ] Sanear: escanea las líneas AÑADIDAS del cambio preparado en busca de nombres / IDs / secretos / atribución
 [ ] Gate humano: la persona hace push / abre la solicitud de cambio / despliega; el agente de Copilot no (un hook deniega push/PR/merge)
 [ ] Revisión automática: reproduce, mide el radio de impacto, y después commit de seguimiento o descarte con motivo
-[ ] Persistir: actualiza los registros + la memoria ligera; **`day end`** (sincroniza el rastro compartido; nunca `--delete`, nunca publicar el KG desde una contribuidora); solicitud de **`kg-refresh`** si el corpus cambió; convierte cualquier lección reutilizable en parte del manual
+[ ] Persistir: actualiza los registros + la memoria ligera; escribe cada lección/restricción/decisión/convención duradera como elemento de conocimiento (con su dominio); **`day end`** (sincroniza el rastro compartido; nunca `--delete`, nunca publicar el KG desde una contribuidora); solicitud de **`kg-refresh`** si el corpus cambió; convierte cualquier lección reutilizable en parte del manual
 [ ] Continuidad: reescribe el único documento de entrada rotativo: qué está en curso y las salvedades que costaría volver a deducir (siguiente sesión de Copilot)
 ```
 

@@ -49,6 +49,9 @@ Artifacts included in the portable methodology package (GitHub Copilot edition).
 
 1. `scripts/bootstrap-new-repo.ps1.txt` — ledgers + shared templates
 2. `scripts/bootstrap-copilot-repo.ps1.txt` — the Copilot surface (never overwrites without `-Force`)
+3. `scripts/test_integrity_gate.py` + `test_test_integrity_gate.py` + `test_integrity_gate_USAGE.md` — the
+   test-integrity gate (stdlib only; copy into the target repo by PR and wire it as pre-commit or CI)
+4. `METHODOLOGY_REVISION.md` — the revision this pack is at (2026-12-06.3) and what changed
 
 ## Not in this edition
 

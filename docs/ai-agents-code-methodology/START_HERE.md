@@ -6,6 +6,8 @@ Use this folder as a portable starter kit for a different repository and machine
 Code volume ([`claude_code_ml_engineer`](https://github.com/olonok69/claude_code_ml_engineer)); a Pi edition is in
 [`pi_code_ml_engineer`](../../../pi_code_ml_engineer/).
 
+Methodology revision **2026-12-06.3** — what changed since 2026-11-01: [`METHODOLOGY_REVISION.md`](METHODOLOGY_REVISION.md).
+
 ## Goal
 
 Set up a reliable AI-agent workflow with GitHub Copilot with:

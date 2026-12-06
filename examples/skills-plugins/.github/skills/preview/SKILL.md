@@ -48,6 +48,13 @@ cd data/changes/tools/preview
    the tests. It does show the "look at the output" check of the outbound gate in the real page.
 5. Prod is not supported (no access, by design).
 
+## Limits — say them when you use it
+- **Needs local setup** before the first run (Docker, `uv`, the AWS CLI with a read-only profile, the
+  document converter, a clone of the consumer app, a test env file with the model key). Without it the skill
+  cannot run — say so rather than improvising a substitute.
+- Read-only towards every environment: it reads what `evidence` reads and writes only to the local run folder.
+- Only documents inside evidence's window; it spends real model calls on every *after*.
+
 ## Running it under GitHub Copilot
 
 - **Invoke:** `/preview --doc <id>` in the CLI / VS Code, or let the agent pick it from `description`.

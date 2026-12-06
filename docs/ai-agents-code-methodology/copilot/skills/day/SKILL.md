@@ -9,6 +9,8 @@ description: >-
 
 # day — open and close the working day
 
+Kit version: 2026-12-06.3 <!-- compared by step 2b; kept in the body because `version:` is not a documented Copilot frontmatter key (to re-verify) -->
+
 > **Why this is a skill and not just a doc.** The rule "pull at the start, push at the end"
 > sat in an operations doc for months and was not being followed on the publisher machine —
 > nothing recorded a sync, so nothing could show the drift. Documentation cannot enforce a
@@ -56,10 +58,12 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
 
 ## Step 2 — `day start`
 
-1. **⚠️ Check for unpublished local work FIRST — a pull can overwrite it.**
-   `aws s3 sync` transfers whenever the **size differs**, not only when the remote is
-   newer, so a pull replaces a locally-edited file with the bucket's older copy and
-   re-creates anything you renamed locally under its old name. No `--delete` needed.
+1. **⚠️ Check for unpublished local work FIRST.** With the overwrite guard v2 a pull no
+   longer overwrites a file edited here: it keeps your copy when the bucket's is older, and
+   stops with exit 6 when both sides changed it. The check still matters — unpublished work
+   is invisible to teammates, and a file renamed locally is still re-created under its old
+   name. (Before the guard, plain `aws s3 sync` replaced any file whose **size differed**,
+   newer or not.)
 
    ```bash
    (cd "$S3" && ./data-push.sh --root changes)   # dry run — anything listed is local-only work
@@ -68,6 +72,11 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    `--root changes` limits the sweep to the only root that moves day to day (measured
    212s → 123s: a trim, not an order of magnitude). Fine for this check; use the full
    sweep when publishing.
+
+   ⚠️ **Publisher holding an unpublished graph build** (`knowledge-graph/` rebuilt or its
+   scripts edited, not yet pushed): `changes` is then NOT the only root that moved. Check both
+   (`./data-push.sh --root changes --root knowledge-graph`) and, until the graph is published,
+   pull with `./data-pull.sh --go --root changes`. A pull is a write too.
 
    Nothing listed → go on. Something listed → say what it is and offer to publish it
    first; do **not** pull past it without the user's explicit go-ahead.
@@ -78,16 +87,25 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    (cd "$S3" && ./data-pull.sh --go)
    ```
 
-   Before applying anything it dry-runs, **snapshots every local file the pull would
-   replace** into `data/_prepull/<timestamp>/`, and lists them. Two outcomes to act on:
+   Before applying anything it dry-runs, runs the **overwrite guard** on every file it would
+   replace, **snapshots** those files into `data/_prepull/<timestamp>/`, and lists them. It then
+   downloads only the files it checked. What to act on:
 
-   - **"⚠️ N existing local file(s) will be REPLACED"** — read that list aloud to the user.
-     Shared hub files (`STATUS.md`, `FOLLOWUPS.md`, `SHARP_EDGES.md`, `TEST_MAP.md`,
-     `_RESUME_*.md`) appearing there means a colleague's copy is landing on top of yours,
-     and **each side may hold content the other lacks — that needs a merge, not a winner.**
-     Diff the snapshot against the new file before doing anything else:
-     `diff data/_prepull/<ts>/changes/STATUS.md data/changes/STATUS.md`
+   - **"keep <file> (edited here; the bucket copy is older)"** — your unpushed edit was kept,
+     not reverted. Nothing to do; it goes up at day end.
+   - **"⚠️ N existing local file(s) will be REPLACED"** — files you did not edit here, replaced
+     by a teammate's newer copy (snapshot kept). Read the list to the user; no merge is needed.
      To undo the whole pull: `cp -a data/_prepull/<ts>/. data/`
+   - **"same-size update the sync could not see"** — a teammate's edit that kept the byte size
+     (the CLI never downloads those); fetched one by one, snapshot first.
+   - ⛔ **Exit 6, "edited BOTH here and in the bucket"** — everything else was pulled; the named
+     files were left as yours. Read them out, diff each against the bucket copy, fold theirs
+     into yours, then mark it merged when you publish:
+     `aws s3 cp "s3://$BUCKET/$PREFIX/<root>/<path>" - --profile "$PROFILE" | diff - <local>` →
+     merge → `./data-push.sh --go --mark-merged <root>/<path>`. Never `--allow-clobber` unasked:
+     on a pull it takes theirs wholesale (yours goes to the snapshot).
+   - ⛔ **Exit 4, "the overwrite guard could not run"** — almost always an expired token:
+     re-login (below) and run it again.
    - **Exit code 3, "CASE-COLLIDING FILES"** — two bucket objects differ only in
      capitalisation and map to one file on this machine. **Stop.** The pull would pick a
      winner at random. Delete the wrong-cased key in the bucket first; canonical casing for
@@ -96,7 +114,25 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    Credential error? **Re-login before concluding anything** — an expired cached token
    looks exactly like a permissions problem: `aws sso logout && aws sso login`.
 
-3. **See who else has been active:** `(cd "$S3" && ./activity.sh)`
+2b. **Is this machine's agent kit current?** The pull brings the canonical skills; it does not
+   install them. Compare this skill's `Kit version:` line with the kit's:
+
+   ```bash
+   KIT="$(dirname "$S3")/ai-agent-methodology/agent-kit"
+   echo "kit: $(cat "$KIT/VERSION.txt" 2>/dev/null)"
+   R="$(git rev-parse --show-toplevel)"
+   grep -m1 '^Kit version:' "$R/.github/skills/day/SKILL.md" 2>/dev/null   # project copy
+   grep -m1 '^Kit version:' ~/.copilot/skills/day/SKILL.md 2>/dev/null     # personal copy
+   ```
+
+   Different (or no line) → tell the user to re-copy the kit's Copilot skills into
+   `.github/skills/` (or `~/.copilot/skills/`). Never install it silently. If the pull rebuilt
+   a shared client-name list (`.sanitise-names`), quote its `client-name list: N name(s)` line
+   in the briefing; a warning there means names are missing.
+
+3. **See who else has been active:** `(cd "$S3" && ./activity.sh)` — one row per machine:
+   last pull, last push, and the last **tool** run (`atlassian`, `evidence`) with its exit
+   code when non-zero. Tool adoption is measured from this ledger, not assumed.
 
 3b. **Refresh the ticket status table** (seconds; ≤ 5 lines — paste them into the briefing). Optional: only if
    the project keeps a status table generated from the tracker + Git host.
@@ -124,6 +160,20 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    versions: tell the user. To collect evidence for a group, use the **evidence** skill (`fetch --doc <id>`, or
    `discover --since 2h` without `--list`).
 
+3d. **Ticket groups** (optional — only if the record keeps ticket cards). Every ticket belongs to
+   a group (e.g. product / platform / methodology), taken from its ticket card's `group:`, else a
+   `TICKET_GROUPS.tsv` table, else the repository of its PR. The knowledge graph reads it.
+
+   ```bash
+   TC="$(dirname "$S3")/tools/ticket_card/ticket_card.py"; C="$(dirname "$S3")"
+   python3 "$TC" validate "$C" --table "$C/TICKET_GROUPS.tsv" | tail -1
+   python3 "$TC" missing  "$C" --table "$C/TICKET_GROUPS.tsv" --status "$C/STATUS_Tickets.md"
+   ```
+
+   `FAIL` → run `validate` without `tail` and fix the named card or table line. `group missing: N`
+   above 0 → ask the user each listed ticket's group; write it into the ticket's card (own
+   tickets) or as a row in `TICKET_GROUPS.tsv`.
+
 4. **Orient — history first, status second.** Newest `data/changes/_RESUME_*.md` (older days: `_PENDING_*.md`), then
    `data/changes/STATUS.md` for your area, then `git fetch --all --prune` and
    `git status -sb`. Use the **kg** skill for prior art before designing anything — never
@@ -141,6 +191,20 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    Report what is pending; do **not** start a refresh unasked — it is ~100 naming
    judgements and a full hour, and a half-named graph passes no gate.
 
+5b. **Is a knowledge-graph refresh due?** Publisher only. Standing rule until a scheduled
+   (nightly) refresh replaces it:
+
+   ```bash
+   KGQ="$(dirname "$S3")/../knowledge-graph/refresh_queue"
+   echo "KG refresh requests: $(ls "$KGQ"/*.request 2>/dev/null | wc -l) · today: $(date +%A)"
+   ```
+
+   **Due** on the team's fixed weekday (we use Thursday — run it at day end) or when the queue
+   holds **5 or more** requests (run it today). Due → say "KG refresh due: <weekday | N requests>"
+   and propose a slot; the user picks the time, never start it unasked (~1 h). Not due → one
+   line: "KG: N request(s), next refresh <weekday>." The refresh itself needs subagents — run
+   `kg-refresh` from the CLI (`/fleet`) or from Claude Code, as the `kg-refresh` skill says.
+
 6. **Brief the user in a few lines**, then stop. `day start` prepares the machine; it
    does not choose the work.
 
@@ -149,6 +213,28 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
 1. **Write the day down before publishing it**: the ticket doc under
    `data/changes/<ticket>/`, a `STATUS.md` row, any follow-up in `FOLLOWUPS.md`. Work with
    no written record is indistinguishable from work that never happened.
+
+1b. **Capture today's durable knowledge.** The rule: agent memory holds only personal,
+   in-flight state (Copilot Memory, `/chronicle` and VS Code `/memories` included). Anything
+   someone else would be worse off not knowing — a lesson, a constraint, a design decision, a
+   convention — goes into the shared record, once, as **one file per item** under
+   `data/changes/knowledge/<owner>/`.
+
+   a. Ask the user: *"What did today produce that someone else would be worse off not
+      knowing?"* Draft candidate items from the day's work; the user confirms, edits or drops
+      each one. **Zero items is a valid answer**; say so in the closing summary.
+   b. **Memory sweep.** Anything durable you stored in agent memory today is promoted as an
+      item, and the memory entry trimmed to a one-line pointer to the item file.
+   c. Write each item as `<YYYY-MM-DD>-<slug>.md` in your own owner folder — **only ever edit
+      your own**. Every item carries `domain:`, a list: `[product]` (how the system behaves),
+      `[methodology]` (how we work), or both only when a reader of EACH would be worse off
+      without it. Propose it per item; the user confirms it.
+   d. **Client names.** Ask whether today met a name that is not yet in the shared
+      sanitisation list; new names go one per line into a file named for today and this machine
+      (never edit another machine's file).
+   e. **Gates before the preview push:** if the record ships a knowledge-capture tool, run its
+      `validate` and `names-check` on your folder. `BLOCKED` → rewrite the item by role ("a
+      representative contract"), never by name.
 
 2. **Preview, and read the file list.** This is the sanitisation moment — no keys, no
    secrets, nothing that should not enter the shared record.
@@ -171,16 +257,21 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    A contributor push that reports it **skipped `knowledge-graph/`** is correct, not an
    error — only `refresh_queue/` goes up from a contributor machine.
 
-   ⛔ **If the push exits 4 — "REFUSED: shared hub file(s) changed in the bucket"** — a
-   teammate wrote one of those files after this machine last synced, and our copy differs.
-   `aws s3 sync` has no merge, so pushing would replace theirs. **Read the named files out
-   to the user, diff each against the bucket copy, and merge.** Do NOT pass
-   `--allow-clobber` on your own initiative — it is for "the user has confirmed ours
-   supersedes theirs", nothing less.
+   The overwrite guard v2 checks **every** file, not only the hub files:
+   - **"stale … skipped"** — a teammate changed it since this machine last pulled and we did
+     not touch it: our copy is old, so it is not uploaded. Correct; pull tomorrow as usual.
+   - ⛔ **Exit 4 — "REFUSED"** — a file we edited was ALSO changed in the bucket since our last
+     pull. `aws s3 sync` has no merge, so pushing would replace theirs. **Read the named files
+     out to the user, diff each against the bucket copy, merge, then push with `--mark-merged`.**
+     Do NOT pass `--allow-clobber` on your own initiative — it is for "the user has confirmed
+     ours supersedes theirs", nothing less. Exit 4 with "the overwrite guard could not run" is
+     an expired token: re-login and retry.
 
    ```bash
    (cd "$S3" && source ./config.env && \
      aws s3 cp "s3://$BUCKET/$PREFIX/changes/STATUS.md" - --profile "$PROFILE" | diff - ../STATUS.md)
+   # after merging theirs into ours:
+   (cd "$S3" && ./data-push.sh --go --mark-merged changes/STATUS.md)
    ```
 
    Measured 2026-09-18: a push four minutes after a colleague closed his day destroyed his
@@ -188,12 +279,22 @@ If `S3` is empty, tell the user this repo has no shared record and STOP.
    wrong afterwards, so it went a full day unnoticed. The guard does not fire when our copy
    is byte-identical to the bucket's, so a file we just pulled is never a collision.
 
-4. **If ticket docs changed, flag the graph** so the publisher knows a rebuild is due:
+4. **Flag the graph if its inputs moved.** The graph reads ticket folders, the hub files, the
+   main documents of topic folders **and knowledge items**. If today added or materially
+   changed any of them — a knowledge item written in step 1b counts — file one request and
+   push it:
 
    ```bash
-   bash data/knowledge-graph/kg_refresh.sh request "<what changed and why it matters>"
+   bash data/knowledge-graph/kg_refresh.sh request "<what changed, and why it matters>"
    (cd "$S3" && ./data-push.sh --go)
    ```
+
+   One file per request, so two people never overwrite each other. Contributors never refresh.
+
+4b. **Publisher only — is the refresh due today?** (as in `day start` step 5b). Due → ask the
+   user: *"Run the KG refresh now (~1 h)?"* Yes → the `kg-refresh` skill; after its checks pass,
+   `kg_refresh.sh queue --clear`, then push **all roots** (`knowledge-graph/` included). No →
+   write "KG refresh overdue: <reason>" into the resume file so tomorrow's `day start` raises it.
 
 5. **Confirm it landed:** `(cd "$S3" && ./activity.sh)` — this machine's push should read
    minutes old.

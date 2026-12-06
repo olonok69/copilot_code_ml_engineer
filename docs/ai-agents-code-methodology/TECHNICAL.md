@@ -366,6 +366,25 @@ from a green-looking one:
   imagined, versus an open one you did not. Ask the question literally: *does this
   destroy a right answer?*
 
+### Tests the author cannot quietly weaken, and inputs chosen at the edges
+
+Two corollaries of the canary rules in §2. First, a session that writes both the
+code and its test can also make the test pass by changing the test: drop an
+assert, loosen an expected value, mark it skip. So once a test is confirmed RED
+its assertions are frozen, and any weakening in the GREEN step needs the
+human's explicit approval, recorded with a reason. A diff-based gate
+([`scripts/test_integrity_gate.py`](scripts/test_integrity_gate_USAGE.md)) enforces it; it was itself canaried on a
+gutted test file before being trusted (its own suite: 18 cases on throwaway git
+repositories). Second, the trigger for most recurring defects is a property of the
+*input's shape* — numbering, page boundaries, end-of-document markers — so example
+tests cover only the shapes someone thought of. A property test helps only if its
+generators deliberately produce boundary values: the author of a Nov-2026 article on
+finding bugs in AI-written code reports the same bug found in 0 of 20 runs with
+full-range random input and 20 of 20 with a small, boundary-weighted range. Plant
+the bug, see it go red, then trust the green. In Copilot the cloud agent has no human
+mid-run, so wire the gate as a pre-commit hook or a CI job — an instruction alone is
+not the enforcement there.
+
 ## 5. Generic solution, with a no-op proof
 
 Fix the **class**, never the instance. The patch keys on a *structural
@@ -556,6 +575,11 @@ because nothing stops them):
    sync — do not merely warn. Escape hatch `--allow-clobber`: publish it and the
    reason not to use it. Compare **content**, not just timestamps (a timestamp-only
    guard cries wolf on a teammate's first push of byte-identical files).
+   **Guard v2 widens it from the hub files to every file**, both ways: per key, did
+   the store copy change since this machine last saw it, and did ours? Push: a stale
+   copy we did not edit is skipped, a two-sided edit is refused (exit 4). Pull: a
+   local edit is kept, a two-sided edit is kept and reported (exit 6). After merging
+   by hand, `--mark-merged <root>/<path>` records that we have now seen their copy.
 3. **The shared store wins on divergence.** *"I have it locally"* stops being an
    argument once someone else's version is the published one. Agree it in advance;
    the instinct runs the other way because your copy is the one you can see.
@@ -602,6 +626,8 @@ about to overwrite, taken by the pull script before applying, was the only way b
 Two rules follow: the pre-pull check covers **every root holding deliberately
 unpublished work**, and while such work exists, pull the other roots only. Keep the
 snapshot step regardless — it turns this mistake from a loss into a restore.
+(Since then the example scripts' *overwrite guard v2* keeps a file edited here by
+default and exits 6 when it changed on both sides; see `examples/methodology/s3-sync/README.md`.)
 
 **Coordinating without locks.** Object storage has no locking and no merge:
 same-key writes resolve last-writer-wins, silently. Two patterns follow. First,
@@ -913,7 +939,7 @@ documents, identifiers — into the report; aggregate outcomes are enough.
 [ ] Instrument: probe canaried on a KNOWN-ANSWER case; no try/except wrapping the measurement
 [ ] Inputs: diagnostics run on COPIES; original's mtime/hash unchanged; recorded outputs copied aside before a re-run
 [ ] Plan: options + trade-offs presented; human agreed; rejected options recorded
-[ ] Implement: scoped test RED for the right reason → minimal code → GREEN
+[ ] Implement: scoped test RED for the right reason → record the RED sha → minimal code → GREEN; test-integrity gate clean (a weakening only with the human's recorded approval)
 [ ] Generic: keyed on a structural class; sibling inputs covered; no-op proof on the reference set
 [ ] Verify: unit + scoped + full regression green; non-determinism = fix the sensitivity, not the variance
 [ ] Full suite vs baseline: same failures on both sides; uncollectable files NAMED as not covered

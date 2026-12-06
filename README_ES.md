@@ -65,6 +65,7 @@ se hace y es dueña del push, de las pull requests, del merge y del despliegue.
 | [docs/KNOWLEDGE_GRAPH.md](./docs/KNOWLEDGE_GRAPH.md) | Inglés | El caso de estudio del grafo de conocimiento de tickets |
 | [docs/research/COPILOT_FINDINGS_2026-10-17.md](./docs/research/COPILOT_FINDINGS_2026-10-17.md) | Inglés | Notas de investigación fechadas, con una fuente para cada afirmación |
 | [docs/ai-agents-code-methodology/field-reports/](./docs/ai-agents-code-methodology/field-reports/) | Inglés | Informes de la prueba de campo del 2026-10-28 |
+| [docs/ai-agents-code-methodology/METHODOLOGY_REVISION.md](./docs/ai-agents-code-methodology/METHODOLOGY_REVISION.md) | Inglés | Revisión 2026-12-06.3 de la metodología: qué cambió desde el 2026-11-01 |
 
 La numeración de secciones (00 a 17, más los apéndices A y B) coincide en la guía de presentación, las
 guías técnicas, el deck y los volúmenes hermanos.
