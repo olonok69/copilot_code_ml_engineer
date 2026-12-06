@@ -1,14 +1,14 @@
-# SST-6880 methodology replay (Copilot) — baseline-only run
+# TCK-0001 methodology replay (Copilot) — baseline-only run
 
 **Date:** 2026-10-28  
-**Goal:** reproduce the pre-fix understanding path for SST-6880 from a historical baseline, without implementing code.
+**Goal:** reproduce the pre-fix understanding path for TCK-0001 from a historical baseline, without implementing code.
 
 ## Scope and constraints
 
 - Used this backup checkout at `/mnt/d/repos3/ILS_2/document-parser-lambda`.
 - Created historical branch from the ticket-referenced baseline commit:
-  - Branch: `replay/sst-6880-pre-fix`
-  - Commit: `7559f8434ebed84f5a9d3707ada597e356bd66ae` (`SST-6811 ...`, 2026-10-01)
+  - Branch: `replay/tkt-0001-pre-fix`
+  - Commit: `7559f8434ebed84f5a9d3707ada597e356bd66ae` (`TCK-0005 ...`, 2026-10-01)
 - No code edits, no commits, no push.
 - Evidence files were read-only; source document mtimes were not changed.
 - Note: the existing fix-plan file had already been read earlier in session, so this is not a fully blind replay.
@@ -17,7 +17,7 @@
 
 From ticket body + 2026-10-02 evidence:
 
-1. The issue is **not SST-5213 regression**; it was already present in June.
+1. The issue is **not TCK-0003 regression**; it was already present in June.
 2. The missing provision is the 13-word title:
    - `Sections 6038, 6038B, 6046 and 6046A of the Code and the Treasury Regulations`
 3. Symptom matches the user report:
@@ -37,7 +37,7 @@ This baseline logic is consistent with the observed miss for typed-number + unde
 ## Methodology gates replay (plan-only, no implementation)
 
 ### Gate 1 — Problem statement
-Pass. Reconstructed precise observable behavior and acceptance target from [\_new_ticket_body_long_underlined_title.md](/mnt/d/repos3/ILS_2/document-parser-lambda/data/changes/sst-6880/_new_ticket_body_long_underlined_title.md) and [qa_acceptance_criteria.md](/mnt/d/repos3/ILS_2/document-parser-lambda/data/changes/sst-6880/qa_acceptance_criteria.md).
+Pass. Reconstructed precise observable behavior and acceptance target from [\_new_ticket_body_long_underlined_title.md](/mnt/d/repos3/ILS_2/document-parser-lambda/data/changes/tkt-0001/_new_ticket_body_long_underlined_title.md) and [qa_acceptance_criteria.md](/mnt/d/repos3/ILS_2/document-parser-lambda/data/changes/tkt-0001/qa_acceptance_criteria.md).
 
 ### Gate 2 — Root-cause hypothesis
 Pass. Hypothesis: length gate is strict at 13+, and underlined rescue is bypassed when a typed number run appears before underlined title text.
@@ -81,7 +81,7 @@ Remaining: gate 6 (agreement), then fix, GREEN, wrapper re-extract (94 provision
 
 Fix (one function, `_underlined_lead_in_titles` in `doc_extractor.py`, +18/-1, plus two small regexes): while no underlined text is collected yet, buffer the preceding plain text; keep going only while it is still a prefix of a bare typed number (`\d{1,3}\.?`), and accept the underlined run only if the buffer is empty or exactly `\d{1,3}\.`. No threshold, prompt or config change.
 
-- New tests 14/14 GREEN; existing SST-5030 suite 17/17 still GREEN (31 passed together).
+- New tests 14/14 GREEN; existing TCK-0002 suite 17/17 still GREEN (31 passed together).
 - No-LLM lead-in diff over the local DOCX corpus (ticket script, canary first): control silent (no gain/loss on a normal layout); typed-number letter gains its long title; 8 files gain lead-ins (61, 90, 88, 266, 409, 3, 14, 1); exactly **1** entry can change an outcome (the 13-word title). Counts equal the ticket's recorded sweep. The output file differs byte-wise from the recorded one (I overwrote it without keeping a byte copy); its counts match.
 - **Not run (needs approval):** the wrapper-level re-extract (expects 94 provisions), because it runs the real extractor, probably including LLM calls on a customer document. The broader regression battery was not run either.
 - Revert plan: `git checkout -- src/data_extractors/doc_extractor.py`, delete the new test file, and restore or ignore the ticket-folder JSON.
@@ -98,7 +98,7 @@ Fix (one function, `_underlined_lead_in_titles` in `doc_extractor.py`, +18/-1, p
 ## Sanitiser and full regression (follow-up)
 
 - **Fix revert:** the fix and tests are reverted; archived as `copilot_replay/fix.diff` and `copilot_replay/test_sst_6880_typed_number_underlined_title.py.txt`.
-- **sanitise-diff on the real diff:** run in a disposable repo (nothing staged in the checkout) over the 134 added lines of the fix plus tests. Machine-local name list (11 entries): 0 hits. Secrets, account ids, e-mail addresses, agent attribution: 0 hits. One hit: an internal ticket id (SST-5030) in the new test's docstring. The repo's own source and test files carry such ids routinely (106 `test_sst_*` files), so this follows local convention, but a strict handoff would remove or reword it. Ready for human handoff: yes, with that one decision.
+- **sanitise-diff on the real diff:** run in a disposable repo (nothing staged in the checkout) over the 134 added lines of the fix plus tests. Machine-local name list (11 entries): 0 hits. Secrets, account ids, e-mail addresses, agent attribution: 0 hits. One hit: an internal ticket id (TCK-0002) in the new test's docstring. The repo's own source and test files carry such ids routinely (106 `test_sst_*` files), so this follows local convention, but a strict handoff would remove or reword it. Ready for human handoff: yes, with that one decision.
 - **Full suite, baseline vs fix** (host venv, `--continue-on-collection-errors`):
   - baseline: 1552 passed, 3 failed, 4 skipped, 5 collection errors
   - with the fix: **1566 passed** (+14 = the new tests), the same 3 failed, 4 skipped, same 5 errors
@@ -106,7 +106,7 @@ Fix (one function, `_underlined_lead_in_titles` in `doc_extractor.py`, +18/-1, p
 
 ## Closing state (end of day, 2026-10-28)
 
-- Replay branch `replay/sst-6880-pre-fix` deleted; checkout back on `fix/sst-5778-numbering-start-value`. Source and test changes reverted; nothing committed or pushed.
+- Replay branch `replay/tkt-0001-pre-fix` deleted; checkout back on `fix/tkt-0004-numbering-start-value`. Source and test changes reverted; nothing committed or pushed.
 - `canary_leadin_diff.json` was overwritten by the corpus-diff re-run. It has been **restored from the bucket** (read-only `s3 cp`, `dev-nonprod`; local copy now matches the 2026-10-06 original, 2689 bytes). The overwritten version differed only in list order of the same entries, so the recorded counts stand.
 - Archived fix and tests remain in `copilot_replay/` (`fix.diff`, test as `.txt`).
 - `day end`: only a dry-run preview and a read-only activity check were run. No push. Preview flagged that two `knowledge-graph/_corpus` files would upload despite the contributor rule; they must be excluded in any real publish. No STATUS/FOLLOWUPS row written; `kg-refresh` out of scope.

@@ -124,7 +124,7 @@ slides, más el test del hook (offline) y `copilot --help` / `copilot help permi
 | 25–33 | Sesión 2 · metodología | Slides + abre [`examples/methodology/WORKFLOW.md`](./examples/methodology/WORKFLOW.md) y [`docs/ai-agents-code-methodology/COPILOT_ADAPTATION.md`](./docs/ai-agents-code-methodology/COPILOT_ADAPTATION.md). Demos sobre código real: **R1** (abajo). |
 | 34–37 | Sesión 2 · caso del grafo | `bash docs/knowledge-graph/kg_query.sh find letter` y después `kg_query.sh TKT-104` contra el grafo real sanitizado (ver [`docs/knowledge-graph/`](./docs/knowledge-graph/)). |
 | 38 | Prueba de campo · una jornada real | Solo el slide. Si quieres, abre las tablas del [informe de validación en vivo](./docs/ai-agents-code-methodology/field-reports/COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md). No abras nunca las carpetas de evidencia en pantalla. |
-| 39 | Prueba de campo · repetición del ticket | Solo el slide. Si quieres, abre el [informe de la repetición](./docs/ai-agents-code-methodology/field-reports/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md). Di en voz alta "no fue una prueba a ciegas". |
+| 39 | Prueba de campo · repetición del ticket | Solo el slide. Si quieres, abre el [informe de la repetición](./docs/ai-agents-code-methodology/field-reports/COPILOT_TICKET_REPLAY_2026-10-28.md). Di en voz alta "no fue una prueba a ciegas". |
 | 40 | Prueba de campo · hallazgos y pendientes | Solo el slide. |
 | 41–42 | Apéndice, cierre | — |
 

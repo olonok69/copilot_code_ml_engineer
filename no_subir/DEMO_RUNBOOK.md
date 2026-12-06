@@ -121,7 +121,7 @@ hook test (offline) and `copilot --help` / `copilot help permissions`.
 | 25–33 | Session 2 · methodology | Slides + open [`examples/methodology/WORKFLOW.md`](./examples/methodology/WORKFLOW.md), [`docs/ai-agents-code-methodology/COPILOT_ADAPTATION.md`](./docs/ai-agents-code-methodology/COPILOT_ADAPTATION.md). Real-code demos: **R1** (below). |
 | 34–37 | Session 2 · graph case study | `bash docs/knowledge-graph/kg_query.sh find letter`, then `kg_query.sh TKT-104` against the sanitised real graph (see [`docs/knowledge-graph/`](./docs/knowledge-graph/)). |
 | 38 | Field test · a real workday | Slide only. Optionally open the [live validation report](./docs/ai-agents-code-methodology/field-reports/COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md) tables. Never open the evidence folders on screen. |
-| 39 | Field test · ticket replay | Slide only. Optionally open the [replay report](./docs/ai-agents-code-methodology/field-reports/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md). Say "not a blind test" out loud. |
+| 39 | Field test · ticket replay | Slide only. Optionally open the [replay report](./docs/ai-agents-code-methodology/field-reports/COPILOT_TICKET_REPLAY_2026-10-28.md). Say "not a blind test" out loud. |
 | 40 | Field test · findings and open items | Slide only. |
 | 41–42 | Appendix, close | — |
 

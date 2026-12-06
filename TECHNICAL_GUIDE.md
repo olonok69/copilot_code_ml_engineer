@@ -947,7 +947,7 @@ The methodology and all its skills were run with **GitHub Copilot agent in VS Co
 non-production workday, with some deliberate restrictions. Full reports:
 [`COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md`](./docs/ai-agents-code-methodology/field-reports/COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md)
 (skill by skill) and
-[`COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md`](./docs/ai-agents-code-methodology/field-reports/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md)
+[`COPILOT_TICKET_REPLAY_2026-10-28.md`](./docs/ai-agents-code-methodology/field-reports/COPILOT_TICKET_REPLAY_2026-10-28.md)
 (one ticket replayed through the gates). These are **measured** results that replace the earlier
 "parity is expected" claim. They are not a statement that anything was published, merged or pushed.
 

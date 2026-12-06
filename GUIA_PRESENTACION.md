@@ -795,7 +795,7 @@ sanitizada. Consulta [`docs/KNOWLEDGE_GRAPH.md`](./docs/KNOWLEDGE_GRAPH.md).
 Fuente: los dos informes de
 [`docs/ai-agents-code-methodology/field-reports/`](./docs/ai-agents-code-methodology/field-reports/)
 ([validación en vivo](./docs/ai-agents-code-methodology/field-reports/COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md),
-[repetición del ticket](./docs/ai-agents-code-methodology/field-reports/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md)).
+[repetición del ticket](./docs/ai-agents-code-methodology/field-reports/COPILOT_TICKET_REPLAY_2026-10-28.md)).
 Sustituye el enfoque anterior de "se espera paridad" por resultados **medidos** con el agente de GitHub
 Copilot en VS Code, en una jornada real que no era de producción, con la metodología y todas las skills.
 No se publicó, fusionó ni subió nada.

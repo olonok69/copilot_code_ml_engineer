@@ -767,7 +767,7 @@ and they hook into stage 1 (Orient): run `kg` *before* grep. Under Copilot:
 Source: the two reports in
 [`docs/ai-agents-code-methodology/field-reports/`](./docs/ai-agents-code-methodology/field-reports/)
 ([live validation](./docs/ai-agents-code-methodology/field-reports/COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md),
-[ticket replay](./docs/ai-agents-code-methodology/field-reports/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md)).
+[ticket replay](./docs/ai-agents-code-methodology/field-reports/COPILOT_TICKET_REPLAY_2026-10-28.md)).
 This replaces the earlier "parity is expected" framing with **measured** results from GitHub Copilot
 agent in VS Code, run on a real non-production workday with the methodology and all the skills.
 Nothing was published, merged or pushed.

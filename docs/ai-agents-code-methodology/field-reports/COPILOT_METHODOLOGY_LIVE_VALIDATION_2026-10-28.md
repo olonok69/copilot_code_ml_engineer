@@ -71,11 +71,11 @@ This validates several real links in the methodology chain—orientation, protec
 
 The presentation should describe this as a **bounded Copilot-led workflow validation**, with completed checks and limitations shown together.
 
-## Addendum — SST-6880 historical replay (baseline branch)
+## Addendum — TCK-0001 historical replay (baseline branch)
 
-A separate baseline replay was performed on branch `replay/sst-6880-pre-fix` at commit `7559f8434ebed84f5a9d3707ada597e356bd66ae` to mirror pre-fix conditions and run methodology gates without implementation. The replay report is in [COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md](/mnt/d/repos3/ILS_2/document-parser-lambda/data/changes/sst-6880/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md).
+A separate baseline replay was performed on branch `replay/tkt-0001-pre-fix` at commit `7559f8434ebed84f5a9d3707ada597e356bd66ae` to mirror pre-fix conditions and run methodology gates without implementation. The replay report is in [COPILOT_TICKET_REPLAY_2026-10-28.md](/mnt/d/repos3/ILS_2/document-parser-lambda/data/changes/tkt-0001/COPILOT_TICKET_REPLAY_2026-10-28.md).
 
-## Addendum — follow-up checks (SST-6880 replay)
+## Addendum — follow-up checks (TCK-0001 replay)
 
 - `sanitise-diff` on the real fix diff (disposable repo): clean except one internal ticket id in a test docstring, which follows repo convention.
 - Full suite, baseline vs fix: 1552 vs 1566 passed (+14 new tests), identical 3 failures and 5 broker-version collection errors in both runs; no regression from the fix. Those 5 files did not run.
@@ -87,6 +87,6 @@ A separate baseline replay was performed on branch `replay/sst-6880-pre-fix` at 
 
 - `day end` exercised in minimal form: dry-run publish preview plus read-only activity ledger. No upload. The ledger shows this machine (desktop2) pulled today and last pushed 3 days ago.
 - Preview caveats for whoever publishes: exclude `knowledge-graph/_corpus` (contributor rule), do not use `--delete`, and write a STATUS row first.
-- `sst-6880/canary_leadin_diff.json` restored from the bucket after being overwritten by a re-run; no longer a publish risk.
+- `tkt-0001/canary_leadin_diff.json` restored from the bucket after being overwritten by a re-run; no longer a publish risk.
 - Not covered: blind run on an unseen ticket, Context7 lookup (no tool exposed), full `methodology-plan` template agreement, deployed-image re-upload check.
-- Full detail: `sst-6880/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md`.
+- Full detail: `tkt-0001/COPILOT_TICKET_REPLAY_2026-10-28.md`.

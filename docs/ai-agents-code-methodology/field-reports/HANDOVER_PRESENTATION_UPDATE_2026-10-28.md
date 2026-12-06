@@ -3,14 +3,14 @@
 Two reports in this folder record what was actually run, on a real workday, with GitHub Copilot on the ILS methodology:
 
 - `COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md` — skill-by-skill results (day start, evidence, viewer, Atlassian, kg, CodeGraph, Serena, sanitiser) with addenda.
-- `COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md` — independent historical replay of one ticket through plan, RED, GREEN, 5 gates.
+- `COPILOT_TICKET_REPLAY_2026-10-28.md` — independent historical replay of one ticket through plan, RED, GREEN, 5 gates.
 
 ## What we did
 
 1. **Day start** (`day` skill): synced the shared record, fixed `LOCAL_DATA` in `config.env`, regenerated `IDENTITY.md`, pulled with a snapshot first. Passed.
 2. **Evidence + viewer**: captured two dev-environment runs read-only, then rendered the captured outputs in the local viewer. Passed.
 3. **Atlassian**: read-only Jira/Confluence GETs approved and passed.
-4. **Historical replay of SST-6880** on a backup clone, branch cut from the pre-fix commit `7559f84`:
+4. **Historical replay of TCK-0001** on a backup clone, branch cut from the pre-fix commit `7559f84`:
    - From the problem text and evidence alone, Copilot reached the same root cause as the earlier agents (a 13-word title fails the length check; the typed number run stops the underline collector). Caveat: the fix plan had been read earlier, so this is **not a blind test**.
    - RED: 14 tests, 5 failing as intended, 9 guards.
    - GREEN: ~18 added lines plus 2 regexes; 31 targeted tests pass; corpus diff matched the ticket's recorded counts.

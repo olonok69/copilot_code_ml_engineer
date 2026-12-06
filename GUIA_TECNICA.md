@@ -1012,7 +1012,7 @@ La metodología y todas sus skills se ejecutaron con el **agente de GitHub Copil
 jornada real que no era de producción, con algunas restricciones deliberadas. Informes completos:
 [`COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md`](./docs/ai-agents-code-methodology/field-reports/COPILOT_METHODOLOGY_LIVE_VALIDATION_2026-10-28.md)
 (skill a skill) y
-[`COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md`](./docs/ai-agents-code-methodology/field-reports/COPILOT_SST-6880_METHOD_REPLAY_2026-10-28.md)
+[`COPILOT_TICKET_REPLAY_2026-10-28.md`](./docs/ai-agents-code-methodology/field-reports/COPILOT_TICKET_REPLAY_2026-10-28.md)
 (un ticket repetido a través de los gates). Son resultados **medidos** que sustituyen la afirmación
 anterior de que "se espera paridad". No significan que se haya publicado, fusionado o subido nada.
 
