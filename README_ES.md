@@ -6,7 +6,8 @@ Este repositorio contiene el material de un curso sobre GitHub Copilot usado com
 no como autocompletado. Es el volumen Copilot de una serie que enseña el mismo método con distintas
 herramientas: [Claude Code](https://github.com/olonok69/claude_code_ml_engineer),
 [Cursor](https://github.com/olonok69/cursor_code_ml_engineer),
-GitHub Copilot (este repositorio) y [Pi](https://github.com/olonok69/pi_code_ml_engineer).
+GitHub Copilot (este repositorio), [Pi](https://github.com/olonok69/pi_code_ml_engineer),
+[Codex CLI](https://github.com/olonok69/codex_code_ml_engineer) y [OpenClaw](https://github.com/olonok69/openclaw_code_ml_engineer).
 
 El curso se impartió en dos sesiones, grabadas en inglés y en castellano. Está dirigido a desarrolladores.
 Cada afirmación sobre Copilot se contrastó con docs.github.com y code.visualstudio.com el 17 de octubre de

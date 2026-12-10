@@ -606,20 +606,24 @@ decisión.** Hay 11 etapas, y las de color coral son puertas:
 3. **Regresión frente a problema preexistente**
 4. Investigar con un oráculo determinista
 5. **`/plan` → acuerdo humano explícito**
-6. TDD RED → GREEN
+6. **TDD RED → GREEN, con el RED congelado (puerta de integridad)**
 7. **Verificar (la puerta de salida)**
 8. Documentar una sola vez
 9. Sanitizar las líneas añadidas
 10. Handoff: la persona hace el push. En Copilot, **el hook lo impone**.
-11. **Revisión del bot + persistir lo aprendido**
+11. **Revisión del bot + persistir lo aprendido: ítems de conocimiento con dominio y petición al grafo**
 
 Diagrama: [`examples/methodology/flow.png`](./examples/methodology/flow.png). Recorrido completo:
 [`examples/methodology/WORKFLOW.md`](./examples/methodology/WORKFLOW.md) y el caso de principio a fin
 en [`examples/methodology/REAL_EXAMPLE.md`](./examples/methodology/REAL_EXAMPLE.md).
 
+Revisión 2026-12-06.3: cuando un test está en RED queda congelado. El agente que escribe el arreglo no puede
+debilitar su propio test; una puerta revisa el diff y solo la persona aprueba un debilitamiento.
+
 **Hilo (slide 27):** La puerta de salida son **cinco comprobaciones**, no "los tests pasan":
 
-- **(0) Validar el instrumento** contra un caso de respuesta conocida.
+- **(0) Validar el instrumento** contra un caso de respuesta conocida, y probar también el negativo:
+  demostrar que un "no se ha encontrado nada" puede cambiar.
 - **(1) Reproducir en la etapa de salida real**, a través del wrapper que construye el contrato.
 - **(2) Comprobar la lista de miembros, nunca un total.**
 - **(3) Verificar dentro de la imagen desplegada.**
@@ -631,7 +635,11 @@ Después cuenta las cinco formas en que una puerta en verde no demuestra nada. T
 - un total que cuadra porque dos errores se compensan;
 - una puerta que no podía fallar (cero casos positivos en el corpus);
 - un canario que nunca aplicó la perturbación que aplica producción;
-- una comprobación estructural leída como si fuera semántica.
+- un test que el propio autor debilitó sin decirlo.
+
+Es "el fallo que parece un éxito" (sección del mismo nombre en el README de la metodología): un
+instrumento que no puede informar de un problema es indistinguible de uno que informa de que no lo hay. Ni
+la revisión de código ni los tests lo detectan; solo un caso que debería fallar.
 
 **Frase de cierre:** *"Los tests en verde no prueban lo que se entrega. La puerta tiene cinco comprobaciones porque cada una nos ha fallado alguna vez."*
 
@@ -712,8 +720,10 @@ más la superficie lista para copiar en
 
 **Hilo (slide 32):** este es el slide que más importa para la gobernanza. Hay **agujeros nuevos**:
 
-- `/pr create|auto|automerge` de la CLI, que pueden hacer merge (cobertura del hook NO VERIFICADA);
-- **Copilot code review puede aprobar PRs** (preview, desactivado por defecto; déjalo desactivado);
+- `/pr create|auto|automerge` de la CLI, que pueden hacer merge: se cierra en la configuración del repo
+  (auto-merge desactivado y revisión humana obligatoria);
+- **Copilot code review puede aprobar PRs** (preview): déjalo desactivado y que el ruleset cuente solo
+  aprobaciones humanas (tabla "Closing both holes" en `COPILOT_ADAPTATION.md` §8);
 - el revisor lee sus instrucciones desde la rama head, así que pon CODEOWNERS en `.github/**`,
   `AGENTS.md` y `.mcp.json`.
 
@@ -734,8 +744,10 @@ agent (no puede aprobar ni hacer merge, y solo hace push a `copilot/`) y
   es solo el delta de `data/`. Lleva `~/.copilot` a propósito (skills, agentes, `mcp-config.json`) y
   vuelve a fijar el `--path` de CodeGraph en la máquina de destino.
 - **(B) un registro compartido sobre S3** para el trabajo diario. El alcance crece por fases revisadas.
-  Se escribe mediante sync y se lee mediante un montaje de solo lectura. Dry-run por defecto. Se
-  protegen **las dos** direcciones. Un único publicador. "Derivado" es una propiedad de cada fichero, no
+  Se escribe mediante sync y se lee mediante un montaje de solo lectura. Dry-run por defecto. El
+  guardia v2 protege cada fichero en **las dos** direcciones: un pull conserva tus ediciones (`exit 6`
+  si ambos lados cambiaron) y un push se niega (`exit 4`); la fusión a mano se registra con `--mark-merged`.
+  Un pull también es una escritura. Un único publicador. "Derivado" es una propiedad de cada fichero, no
   de la carpeta.
 
 La parte específica del agente: la máquina tiene un rol. `IDENTITY.md` dice si es publicadora o
