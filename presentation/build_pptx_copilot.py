@@ -973,12 +973,12 @@ def s_flow(prs):
         ("3", "Regression vs pre-existing (prove it)", True),
         ("4", "Investigate: cheap deterministic oracle", False),
         ("5", "/plan → explicit human agreement", True),
-        ("6", "Implement: TDD RED → GREEN, minimal", False),
+        ("6", "Implement: RED → GREEN; RED is frozen (integrity gate)", False),
         ("7", "Verify: outbound gate × 5", True),
         ("8", "Document — each fact once", False),
         ("9", "Sanitise — added lines (sanitise-diff skill)", False),
         ("10", "Handoff: the human pushes / opens the PR (hook-enforced)", False),
-        ("11", "Bot review + persist lessons", True),
+        ("11", "Bot review + persist: knowledge items, KG request", True),
     ]
     for i, (number, text, gate) in enumerate(steps):
         y = 1.95 + 0.385 * i
@@ -995,7 +995,7 @@ def s_gate(prs):
     slide = chrome(prs, "SESSION 2 · §12 · THE METHODOLOGY",
                    "The outbound gate is FIVE checks", nxt())
     rows = [
-        ("0 · Instrument", "Run every _diag_/_sweep_ against a KNOWN-ANSWER case first; record it"),
+        ("0 · Instrument", "KNOWN-ANSWER case first — and canary the NEGATIVE: prove \"nothing found\" can change"),
         ("1 · Real stage", "Reproduce through the wrapper that builds the contract, not an inner function"),
         ("2 · Member list", "Assert ids/titles, never a total — two errors can cancel exactly"),
         ("3 · Deployed image", "Re-run inside the runtime image: green tests ≠ what ships"),
@@ -1006,10 +1006,10 @@ def s_gate(prs):
     line(slide, 0.7, 5.15, 11.95, 1.0, [
         R("Five ways a green gate proves nothing: ", 12, ACCENT, True),
         R("a broken instrument · a total that matches · a gate that couldn't fail · a canary "
-          "that never applied the real perturbation · a structural check read as a semantic one.",
+          "that never applied the real perturbation · a test the author quietly weakened.",
           11.5, MUTED),
     ], ls=1.1)
-    quote(slide, "Same gate as in Claude Code and Cursor — only the agent running it changes.")
+    quote(slide, "An instrument that cannot report a problem looks exactly like one reporting there is none.")
 
 
 def s_prevalence(prs):
@@ -1106,9 +1106,9 @@ def s_holes(prs):
                    "New holes — and how merge stays human", nxt())
     rows = [
         (False, "CLI /pr create | auto | automerge",
-         "First-party commands that can merge; hook coverage UNVERIFIED → instructions + test"),
+         "Can merge; close it in settings: auto-merge off + required human review"),
         (False, "Code review can APPROVE (preview)",
-         "Counts toward required approvals; off by default — keep it off"),
+         "Keep it off; ruleset counts human approvals only"),
         (False, "Review reads the HEAD branch",
          "A PR can rewrite its reviewer's instructions → CODEOWNERS on .github/**"),
         (True, "preToolUse deny hook + --deny-tool",
@@ -1135,12 +1135,12 @@ def s_ops(prs):
     card(slide, 6.8, 2.0, 5.85, 2.55, "B · Day to day: S3-backed record", [
         "Scope grows in reviewed phases",
         "Write via sync; read via READ-ONLY mount",
-        "Dry-run by default; guard BOTH directions",
+        "Dry-run; guard v2: pull keeps your edits (exit 6), push refuses (exit 4)",
         "ONE publisher; “derived” is per file",
     ], GREEN, 1.65, size=11)
     card(slide, 0.7, 4.65, 11.95, 1.6, "Agent-specific: the machine has a role", [
         "IDENTITY.md (gitignored) declares publisher | contributor; AGENTS.md points to it",
-        "day skill = start/end routine; optional sessionStart prompt hook runs /day start (CLI)",
+        "day skill: start/end, kit check, knowledge items at day end; sessionStart hook can run it (CLI)",
         "Field test: day start caught a stale sync target before any pull; the day end preview "
         "caught 2 files a contributor must not publish",
     ], ACCENT, 0.85, size=11)
@@ -1221,10 +1221,10 @@ def s_kg_usage(prs):
     card(slide, 7.35, 1.92, 5.3, 2.25, "Where it hooks in", [
         "Stage 1 (Orient) of the flow",
         "00-methodology-core.instructions.md: kg BEFORE grep",
-        "Points to WHAT to read; doesn't replace reading",
+        "Corpus = records + knowledge items (with a domain); says WHAT to read",
     ], ACCENT, 1.4, size=11)
     card(slide, 0.7, 4.35, 11.95, 1.8, "kg / kg-refresh under Copilot", [
-        "Skills in .github/skills/ (repo) or ~/.copilot/skills/ — the CLI won't find ~/.claude/skills",
+        "This repo ships day, kg, evidence, atlassian in .github/skills/ — the CLI won't read ~/.claude/skills",
         "kg-refresh semantic step: CLI subagents (task, /fleet) — or keep running it from Claude Code",
         "Publisher-only guard lives in the script, not in the prompt · not for the cloud agent (no corpus)",
     ], BLUE, 1.0, size=11)

@@ -51,5 +51,5 @@ and environment details from the internal record are deliberately left out.
 
 - The `knowledge-capture` skill and its tool, and the ticket-card tool: internal, environment-bound. The
   `day` skill describes their steps generically and makes them optional.
-- The decks (`presentation/`) are not rebuilt in this revision; the pending slide text is in
-  [`../../presentation/_PENDING_DECK_UPDATE_2026-12-06.md`](../../presentation/_PENDING_DECK_UPDATE_2026-12-06.md).
+- The deck (`presentation/`) was rebuilt for this revision on 2026-12-10 (still 42 slides; slides 26, 27,
+  32, 33 and 37 changed) and `GUIA_PRESENTACION.md` narrates the changes.

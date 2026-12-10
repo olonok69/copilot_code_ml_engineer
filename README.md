@@ -6,7 +6,8 @@ This repository holds the material for a course on GitHub Copilot used as a codi
 autocomplete. It is the Copilot volume of a series that teaches the same method with different tools:
 [Claude Code](https://github.com/olonok69/claude_code_ml_engineer),
 [Cursor](https://github.com/olonok69/cursor_code_ml_engineer),
-GitHub Copilot (this repository) and [Pi](https://github.com/olonok69/pi_code_ml_engineer).
+GitHub Copilot (this repository), [Pi](https://github.com/olonok69/pi_code_ml_engineer),
+[Codex CLI](https://github.com/olonok69/codex_code_ml_engineer) and [OpenClaw](https://github.com/olonok69/openclaw_code_ml_engineer).
 
 The course was delivered in two sessions, recorded in English and in Spanish. It is aimed at developers.
 Every claim about Copilot was checked against docs.github.com and code.visualstudio.com on 17 October 2026,
